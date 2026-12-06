@@ -9,14 +9,15 @@
   "bin": {
     "auto-router": "bin/auto-router"
   },
+  "engines": {
+    "node": ">=18.17"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "commander": "^5.1.0",
-    "download-git-repo": "^3.0.2",
-    "es6-promisify": "^6.1.1",
-    "handlebars": "^4.7.6",
+    "handlebars": "^4.7.10",
     "log-symbols": "^4.0.0"
   },
   "devDependencies": {
