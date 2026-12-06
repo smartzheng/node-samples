@@ -1,21 +1,27 @@
 #! /usr/bin/env node
-const {promisify} = require('es6-promisify')
-const download = promisify(require('download-git-repo'))
+const { cp } = require('node:fs/promises')
+const { basename, join } = require('node:path')
 const ora = require('ora')
 const { program } = require('commander')
 
-const clone = async (repo, desc) => {
-  const process = ora(`下载中...${repo}`)
-  process.start()
-  await download(repo, desc)
-  process.succeed('下载完成！')
-}
+const template = join(__dirname, '..', 'vue-demo')
+const ignored = new Set(['.git', 'node_modules', 'dist'])
 
-program.action(async (env, option) => {
-  await clone('github:su37josephxia/vue-templates', option[0])
+program.arguments('<name>').action(async destination => {
+  const spinner = ora('正在复制 Vue 示例…').start()
+  try {
+    await cp(template, destination, {
+      recursive: true,
+      filter: source => !ignored.has(basename(source))
+    })
+    spinner.succeed('初始化完成！')
+  } catch (error) {
+    spinner.fail('初始化失败')
+    throw error
+  }
 })
-program.parse(process.argv)
 
-
-//console.log("process.argv",process.argv)
-//console.log("program.args",program.args)
+program.parseAsync(process.argv).catch(error => {
+  console.error(error.message)
+  process.exitCode = 1
+})
